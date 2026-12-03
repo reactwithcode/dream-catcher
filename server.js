@@ -1,9 +1,11 @@
 import express from 'express';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
-import helmet from 'helmet'
+import helmet from 'helmet';
+import swaggerUi from 'swagger-ui-express';
 import { initDatabase } from './config/database-init.js';
 import dreamsRouter from './routes/dreams.js';
+import { swaggerSpec } from './config/swagger.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -26,6 +28,9 @@ const PORT = process.env.PORT || 3001;
 // Middleware
 app.use(express.json());
 app.use(express.static(join(__dirname, 'public')));
+
+// API docs — CSP disabled for this route so Swagger UI's inline assets load
+app.use('/api-docs', helmet({ contentSecurityPolicy: false }), swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 // API Routes
 app.use('/api/dreams', dreamsRouter);
